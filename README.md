@@ -1,1 +1,1 @@
-# Sistem-Pelaporan-Bencana-Berbasis-Jaringan-Menggunakan-Java
+# SIGAP: Sistem Informasi Gerak Cepat Pelaporan Bencana
