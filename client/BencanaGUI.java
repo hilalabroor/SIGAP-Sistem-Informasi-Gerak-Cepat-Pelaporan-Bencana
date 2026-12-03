@@ -21,7 +21,7 @@ import static client.UITheme.*;
  * Antarmuka desktop Java Swing untuk masyarakat dan petugas BPBD.
  */
 public class BencanaGUI extends JFrame {
-    private static final String HOST = "localhost";
+    private static final String HOST = "192.168.1.10";
     private static final int TCP_PORT = 5000;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
