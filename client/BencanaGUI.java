@@ -15,6 +15,9 @@ import java.util.concurrent.Executors;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import data.LocalStorage;
+import java.nio.charset.StandardCharsets;
+
 import static client.UITheme.*;
 
 /**
@@ -111,6 +114,7 @@ public class BencanaGUI extends JFrame {
     private StyledTextField statusIdField;
     private JPanel statusResultHost;
     private JPanel alertFeedPanel;
+    private JPanel activeAlertsPanel;
     private JLabel alertCountLabel;
     private ActionButton clearAlertsBtn;
     private int totalAlertsReceived = 0;
@@ -496,13 +500,13 @@ public class BencanaGUI extends JFrame {
     // ==================== SHELL DASHBOARD ====================
 
     private void showDashboard() {
-        navButtons.clear();
-        pageTitles.clear();
+        // navButtons.clear();
+        // pageTitles.clear();
         totalAlertsReceived = 0;
         unreadAlerts = 0;
-        sessionReportIds.clear();
-        allReports.clear();
-        filteredReports.clear();
+        // sessionReportIds.clear();
+        // allReports.clear();
+        // filteredReports.clear();
         selectedReport = null;
 
         JPanel root = new JPanel(new BorderLayout());
@@ -531,10 +535,17 @@ public class BencanaGUI extends JFrame {
             pageTitles.put("status", "Cek Status Laporan");
             pageTitles.put("alerts", "Riwayat Peringatan Dini");
 
+            // Muat riwayat ID laporan dari penyimpanan lokal
+            loadSavedReportIds();
+
             content.add(buildCitizenHome(), "home");
             content.add(buildSubmitPage(), "submit");
             content.add(buildStatusPage(), "status");
             content.add(buildCitizenAlertsPage(), "alerts");
+
+            // Perbarui tampilan riwayat laporan
+            updateSessionReportChips();
+            // loadDashboardAlerts();
         }
 
         root.add(buildSidebar(), BorderLayout.WEST);
@@ -1292,6 +1303,76 @@ public class BencanaGUI extends JFrame {
 
     // ==================== HALAMAN MASYARAKAT ====================
 
+    private void loadDashboardAlerts() {
+        if (activeAlertsPanel == null) {
+            return;
+        }
+
+        activeAlertsPanel.removeAll();
+
+        String data = LocalStorage.load("peringatan.txt");
+
+        if (data.trim().isEmpty()) {
+            JLabel empty = new JLabel("Belum ada peringatan bencana.");
+            empty.setFont(font(Font.PLAIN, 12));
+            empty.setForeground(MUTED);
+
+            activeAlertsPanel.add(empty);
+        } else {
+            String[] records = data.split("\\R");
+
+            int count = 0;
+
+            for (int i = records.length - 1; i >= 0; i--) {
+                String record = records[i].trim();
+
+                if (record.isEmpty()) {
+                    continue;
+                }
+
+                try {
+                    String message = new String(
+                        Base64.getDecoder().decode(record),
+                        StandardCharsets.UTF_8
+                    );
+
+                    Map<String, String> parsed = parseKeyValues(message);
+
+                    String level = parsed.getOrDefault(
+                        "Tingkat", "INFORMASI"
+                    ).toUpperCase(Locale.ROOT);
+
+                    RoundedPanel card = buildAlertFeedCard(
+                        "Riwayat tersimpan",
+                        level,
+                        parsed,
+                        message
+                    );
+
+                    activeAlertsPanel.add(card);
+                    activeAlertsPanel.add(Box.createVerticalStrut(8));
+
+                    count++;
+
+                    // Batasi tampilan dashboard menjadi 3 peringatan terbaru
+                    if (count >= 3) {
+                        break;
+                    }
+
+                } catch (IllegalArgumentException e) {
+                    System.out.println("Gagal membaca peringatan dashboard.");
+                }
+            }
+
+            if (count == 0) {
+                activeAlertsPanel.add(new JLabel("Belum ada peringatan bencana."));
+            }
+        }
+
+        activeAlertsPanel.revalidate();
+        activeAlertsPanel.repaint();
+    }
+
     private JPanel buildCitizenHome() {
         JPanel p = pageShell("Laporkan kejadian darurat dan pantau peringatan resmi dari BPBD.", null);
         JPanel body = new JPanel();
@@ -1378,17 +1459,19 @@ public class BencanaGUI extends JFrame {
         homeRecentIdsWrap = new RoundedPanel(12, SURFACE, BORDER);
         homeRecentIdsWrap.setLayout(new BorderLayout(10, 8));
         homeRecentIdsWrap.setBorder(new EmptyBorder(14, 20, 14, 20));
-        homeRecentIdsWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 90));
-        homeRecentIdsWrap.setAlignmentX(Component.LEFT_ALIGNMENT);
-        homeRecentIdsWrap.setVisible(false);
+        homeRecentIdsWrap.setMaximumSize(new Dimension(Integer.MAX_VALUE, 300));
+        homeRecentIdsWrap.setVisible(true);
 
-        JLabel recTitle = new JLabel("Laporan Anda pada Sesi Ini (klik ID untuk cek status)");
-        recTitle.setFont(font(Font.BOLD, 12));
-        recTitle.setForeground(TEXT_SECONDARY);
-        homeRecentIdsRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        homeRecentIdsRow.setOpaque(false);
-        homeRecentIdsWrap.add(recTitle, BorderLayout.NORTH);
-        homeRecentIdsWrap.add(homeRecentIdsRow, BorderLayout.CENTER);
+        // JLabel recTitle = new JLabel("Bencana yang sedang terjadi!!!");
+        // recTitle.setFont(font(Font.BOLD, 12));
+        // recTitle.setForeground(TEXT_SECONDARY);
+
+        // activeAlertsPanel = new JPanel();
+        // activeAlertsPanel.setLayout(new BoxLayout(activeAlertsPanel, BoxLayout.Y_AXIS));
+        // activeAlertsPanel.setOpaque(false);
+
+        // homeRecentIdsWrap.add(recTitle, BorderLayout.NORTH);
+        // homeRecentIdsWrap.add(activeAlertsPanel, BorderLayout.CENTER);
 
         body.add(banner);
         body.add(Box.createVerticalStrut(16));
@@ -1396,8 +1479,8 @@ public class BencanaGUI extends JFrame {
         body.add(Box.createVerticalStrut(16));
         body.add(udpCard);
         body.add(Box.createVerticalStrut(16));
-        body.add(homeRecentIdsWrap);
-        body.add(Box.createVerticalGlue());
+        // body.add(homeRecentIdsWrap);
+        // body.add(Box.createVerticalGlue());
 
         p.add(body, BorderLayout.CENTER);
         return p;
@@ -1726,8 +1809,11 @@ public class BencanaGUI extends JFrame {
 
         alertFeedPanel = new JPanel();
         alertFeedPanel.setBackground(BG);
-        alertFeedPanel.setLayout(new BoxLayout(alertFeedPanel, BoxLayout.Y_AXIS));
-        showEmptyAlertFeed();
+        alertFeedPanel.setLayout(
+            new BoxLayout(alertFeedPanel, BoxLayout.Y_AXIS)
+        );
+
+        loadSavedAlertFeed();
 
         JScrollPane scroll = new JScrollPane(alertFeedPanel);
         scroll.setBorder(null);
@@ -1968,6 +2054,25 @@ public class BencanaGUI extends JFrame {
 
     // ==================== AKSI JARINGAN & LOGIKA ====================
 
+    private void loadSavedReportIds() {
+
+        String data = LocalStorage.load("laporan_id.txt");
+
+        if (data.trim().isEmpty()) {
+            return;
+        }
+
+        String[] ids = data.split("\\R");
+
+        for (String id : ids) {
+            id = id.trim();
+
+            if (!id.isEmpty() && !sessionReportIds.contains(id)) {
+                sessionReportIds.add(id);
+            }
+        }
+    }
+
     private void submitReport() {
         String nama = nameField.getText().trim();
         String jenis = String.valueOf(typeCombo.getSelectedItem());
@@ -1987,8 +2092,13 @@ public class BencanaGUI extends JFrame {
             String createdId = null;
             if (idMatch.find()) {
                 createdId = idMatch.group(1);
-                if (!sessionReportIds.contains(createdId))
+                if (!sessionReportIds.contains(createdId)) {
                     sessionReportIds.add(0, createdId);
+
+                    // Simpan ID laporan ke file lokal client
+                    LocalStorage.save("laporan_id.txt", createdId + "\n");
+                }
+
                 updateSessionReportChips();
                 if (statusIdField != null)
                     statusIdField.setText(createdId);
@@ -2005,27 +2115,24 @@ public class BencanaGUI extends JFrame {
     }
 
     private void updateSessionReportChips() {
-        if (homeRecentIdsRow != null) {
-            homeRecentIdsRow.removeAll();
-            for (String id : sessionReportIds) {
-                homeRecentIdsRow.add(reportIdChip(id));
-            }
-            homeRecentIdsWrap.setVisible(!sessionReportIds.isEmpty());
-            homeRecentIdsWrap.revalidate();
-        }
         if (statusChipsRow != null) {
             statusChipsRow.removeAll();
+
             if (!sessionReportIds.isEmpty()) {
                 JLabel lbl = new JLabel("Sesi ini:");
                 lbl.setFont(font(Font.PLAIN, 11));
                 lbl.setForeground(MUTED);
+
                 statusChipsRow.add(lbl);
+
                 for (String id : sessionReportIds) {
                     statusChipsRow.add(reportIdChip(id));
                 }
             }
+
             statusChipsRow.setVisible(!sessionReportIds.isEmpty());
             statusChipsRow.revalidate();
+            statusChipsRow.repaint();
         }
     }
 
@@ -2058,7 +2165,7 @@ public class BencanaGUI extends JFrame {
     }
 
     private void populateReports(String data) {
-        allReports.clear();
+        // allReports.clear();
         if (!data.startsWith("Belum ada laporan")) {
             String[] blocks = data.split("\\n\\n-+\\n\\n");
             for (String block : blocks) {
@@ -2275,11 +2382,98 @@ public class BencanaGUI extends JFrame {
         });
     }
 
+    private void loadSavedAlertFeed() {
+
+        String data = LocalStorage.load("peringatan.txt");
+
+        if (data.trim().isEmpty()) {
+            totalAlertsReceived = 0;
+            showEmptyAlertFeed();
+            return;
+        }
+
+        alertFeedPanel.removeAll();
+        totalAlertsReceived = 0;
+
+        String[] records = data.split("\\R");
+
+        for (String record : records) {
+
+            if (record.trim().isEmpty()) {
+                continue;
+            }
+
+            try {
+                String message = new String(
+                    Base64.getDecoder().decode(record.trim()),
+                    StandardCharsets.UTF_8
+                );
+
+                Map<String, String> parsed = parseKeyValues(message);
+
+                String level = parsed.getOrDefault(
+                    "Tingkat", "INFORMASI"
+                ).toUpperCase(Locale.ROOT);
+
+                totalAlertsReceived++;
+
+                RoundedPanel card = buildAlertFeedCard(
+                    "Riwayat tersimpan",
+                    level,
+                    parsed,
+                    message
+                );
+
+                alertFeedPanel.add(card, 0);
+                alertFeedPanel.add(
+                    Box.createVerticalStrut(12), 1
+                );
+
+            } catch (IllegalArgumentException e) {
+                System.out.println(
+                    "Gagal membaca salah satu riwayat peringatan."
+                );
+            }
+        }
+
+        if (totalAlertsReceived == 0) {
+            showEmptyAlertFeed();
+        }
+
+        if (alertCountLabel != null) {
+            alertCountLabel.setText(
+                totalAlertsReceived + " peringatan"
+            );
+        }
+
+        if (clearAlertsBtn != null) {
+            clearAlertsBtn.setEnabled(totalAlertsReceived > 0);
+        }
+
+        alertFeedPanel.revalidate();
+        alertFeedPanel.repaint();
+    }
+    
     private void onAlertReceived(String message) {
+
+        // Simpan pesan dalam format Base64 agar satu pesan
+        // yang terdiri dari beberapa baris tetap menjadi satu record.
+        String encoded = Base64.getEncoder().encodeToString(
+            message.getBytes(StandardCharsets.UTF_8)
+        );
+
+        LocalStorage.save("peringatan.txt", encoded + "\n");
+        loadDashboardAlerts();
+
         totalAlertsReceived++;
-        String time = java.time.LocalTime.now().withNano(0).toString();
+
+        String time = java.time.LocalTime.now()
+                .withNano(0).toString();
+
         Map<String, String> parsed = parseKeyValues(message);
-        String level = parsed.getOrDefault("Tingkat", "INFORMASI").toUpperCase(Locale.ROOT);
+        String level = parsed.getOrDefault(
+            "Tingkat", "INFORMASI"
+        ).toUpperCase(Locale.ROOT);
 
         if (alertFeedPanel != null) {
             if (totalAlertsReceived == 1)
