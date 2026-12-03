@@ -1,4 +1,4 @@
-SIPENA - SISTEM PELAPORAN BENCANA (JAVA SWING)
+SIGAP - Sistem Informasi Gerak Cepat Pelaporan Bencana Berbasis Jaringan Menggunakan Java
 ================================================
 
 FITUR MASYARAKAT
