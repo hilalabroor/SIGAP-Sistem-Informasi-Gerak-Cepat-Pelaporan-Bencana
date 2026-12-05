@@ -4,6 +4,7 @@ import model.Laporan;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -13,6 +14,10 @@ import java.util.stream.Stream;
 public class LaporanManager {
     private final Path file = Paths.get("data", "laporan.txt");
     private static final DateTimeFormatter FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss");
+
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private static final String KARAKTER = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     public LaporanManager() {
         try {
@@ -41,14 +46,27 @@ public class LaporanManager {
         }
     }
 
+    
     private String idBerikutnya() {
-        int max = semua().stream()
-            .map(Laporan::getId)
-            .filter(id -> id.matches("RPT\\d+"))
-            .map(id -> id.substring(3))
-            .mapToInt(Integer::parseInt)
-            .max().orElse(0);
-        return String.format("RPT%03d", max + 1);
+        while (true) {
+            StringBuilder acak = new StringBuilder();
+
+            for (int i = 0; i < 8; i++) {
+                int index = RANDOM.nextInt(KARAKTER.length());
+                acak.append(KARAKTER.charAt(index));
+            }
+
+            // Format kode: SIG-XXXX-XXXX
+            String kandidat = "SIG-" + acak.substring(0, 4)
+                    + "-" + acak.substring(4, 8);
+
+            boolean sudahAda = semua().stream()
+                    .anyMatch(l -> l.getId().equals(kandidat));
+
+            if (!sudahAda) {
+                return kandidat;
+            }
+        }
     }
 
     public synchronized Laporan tambah(String nama, String jenis, String lokasi, String keterangan) {

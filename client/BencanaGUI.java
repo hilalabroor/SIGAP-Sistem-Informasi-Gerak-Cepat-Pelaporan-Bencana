@@ -6,6 +6,17 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+
+import client.UITheme.ActionButton;
+import client.UITheme.BadgeColors;
+import client.UITheme.BadgeLabel;
+import client.UITheme.ButtonVariant;
+import client.UITheme.NavButton;
+import client.UITheme.RoundedPanel;
+import client.UITheme.StyledPasswordField;
+import client.UITheme.StyledTextField;
+import client.UITheme.VectorIcon;
+
 import java.awt.*;
 import java.awt.event.*;
 import java.util.*;
@@ -24,7 +35,7 @@ import static client.UITheme.*;
  * Antarmuka desktop Java Swing untuk masyarakat dan petugas BPBD.
  */
 public class BencanaGUI extends JFrame {
-    private static final String HOST = "192.168.1.10";
+    private static final String HOST = "192.168.1.9";
     private static final int TCP_PORT = 5000;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -1598,7 +1609,7 @@ public class BencanaGUI extends JFrame {
     }
 
     private JPanel buildStatusPage() {
-        JPanel p = pageShell("Masukkan ID laporan (misalnya RPT001) untuk melihat detail dan status terkini.", null);
+        JPanel p = pageShell("Masukkan kode laporan yang diberikan (misalnya SIG-K8MP-7X2A) untuk melihat detail dan status terkini.", null);
         JPanel body = new JPanel(new BorderLayout(0, 16));
         body.setOpaque(false);
 
@@ -2088,7 +2099,7 @@ public class BencanaGUI extends JFrame {
         String cmd = "SUBMIT|" + NetworkClient.encode(nama) + "|" + NetworkClient.encode(jenis)
                 + "|" + NetworkClient.encode(lokasi) + "|" + NetworkClient.encode(ket);
         runRequest("Mengirim laporan...", () -> network.request(cmd), result -> {
-            Matcher idMatch = Pattern.compile("ID laporan Anda: (RPT\\d+)").matcher(result);
+            Matcher idMatch = Pattern.compile("ID laporan Anda: (SIG-[A-Z0-9]{4}-[A-Z0-9]{4}|RPT\\d+)").matcher(result);
             String createdId = null;
             if (idMatch.find()) {
                 createdId = idMatch.group(1);
@@ -2165,7 +2176,7 @@ public class BencanaGUI extends JFrame {
     }
 
     private void populateReports(String data) {
-        // allReports.clear();
+        allReports.clear();
         if (!data.startsWith("Belum ada laporan")) {
             String[] blocks = data.split("\\n\\n-+\\n\\n");
             for (String block : blocks) {

@@ -7,7 +7,7 @@ import java.util.Base64;
 import java.util.Scanner;
 
 public class BencanaClient {
-    private static final String HOST = "192.168.1.10";
+    private static final String HOST = "192.168.1.9";
     private static final int PORT = 5000;
     private static final Scanner input = new Scanner(System.in);
     private static PrintWriter out;
