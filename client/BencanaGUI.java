@@ -35,7 +35,7 @@ import static client.UITheme.*;
  * Antarmuka desktop Java Swing untuk masyarakat dan petugas BPBD.
  */
 public class BencanaGUI extends JFrame {
-    private static final String HOST = "192.168.1.9";
+    private static final String HOST = "192.168.43.123";
     private static final int TCP_PORT = 5000;
 
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -211,10 +211,10 @@ public class BencanaGUI extends JFrame {
         serverInfo.setBorder(new CompoundBorder(
                 new MatteBorder(1, 0, 0, 0, SIDEBAR_DIVIDER),
                 new EmptyBorder(16, 0, 0, 0)));
-        JLabel endpoint = new JLabel("Server tujuan: " + HOST + ":" + TCP_PORT);
-        endpoint.setForeground(SIDEBAR_MUTED);
-        endpoint.setFont(mono(Font.PLAIN, 11));
-        serverInfo.add(endpoint);
+        // JLabel endpoint = new JLabel("Server tujuan: " + HOST + ":" + TCP_PORT);
+        // endpoint.setForeground(SIDEBAR_MUTED);
+        // endpoint.setFont(mono(Font.PLAIN, 11));
+        // serverInfo.add(endpoint);
 
         hero.add(brandRow);
         hero.add(Box.createVerticalGlue());
@@ -222,7 +222,7 @@ public class BencanaGUI extends JFrame {
         hero.add(Box.createVerticalStrut(14));
         hero.add(heroDesc);
         hero.add(Box.createVerticalGlue());
-        hero.add(serverInfo);
+        // hero.add(serverInfo);
 
         // Panel kanan: pilihan peran & form login inline
         authCards = new CardLayout();
@@ -251,7 +251,7 @@ public class BencanaGUI extends JFrame {
         title.setForeground(TEXT);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel sub = new JLabel("Pilih akses sesuai peran Anda untuk terhubung ke server.");
+        JLabel sub = new JLabel("Pilih akses sesuai peran Anda");
         sub.setFont(font(Font.PLAIN, 13));
         sub.setForeground(MUTED);
         sub.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -381,7 +381,7 @@ public class BencanaGUI extends JFrame {
         loginPassField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         loginPassField.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        loginSubmitBtn = new ActionButton("Masuk ke Panel", ButtonVariant.PRIMARY);
+        loginSubmitBtn = new ActionButton("Masuk", ButtonVariant.PRIMARY);
         loginSubmitBtn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         loginSubmitBtn.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -465,7 +465,7 @@ public class BencanaGUI extends JFrame {
                 network.request("LOGIN|" + u + "|" + NetworkClient.encode(p));
                 SwingUtilities.invokeLater(() -> {
                     loginSubmitBtn.setEnabled(true);
-                    loginSubmitBtn.setText("Masuk ke Panel");
+                    loginSubmitBtn.setText("Masuk");
                     username = u;
                     showDashboard();
                     setStatus("Login berhasil sebagai " + u + ".", true);
@@ -473,7 +473,7 @@ public class BencanaGUI extends JFrame {
             } catch (Exception ex) {
                 SwingUtilities.invokeLater(() -> {
                     loginSubmitBtn.setEnabled(true);
-                    loginSubmitBtn.setText("Masuk ke Panel");
+                    loginSubmitBtn.setText("Masuk");
                     showInlineError(loginErrorLabel, ex.getMessage());
                     loginPassField.selectAll();
                     loginPassField.requestFocusInWindow();
@@ -494,8 +494,8 @@ public class BencanaGUI extends JFrame {
                     network.request("REGISTER_UDP|" + udpPort);
                     SwingUtilities.invokeLater(() -> {
                         if (citizenUdpInfoLabel != null) {
-                            citizenUdpInfoLabel.setText("Penerima UDP aktif pada port " + udpPort
-                                    + ". Peringatan dari BPBD akan tampil otomatis.");
+                            citizenUdpInfoLabel.setText(
+                                "Anda dapat menerima informasi dan peringatan bencana dari BPBD secara langsung melalui aplikasi.");
                         }
                     });
                 } catch (Exception ex) {
@@ -546,7 +546,7 @@ public class BencanaGUI extends JFrame {
             pageTitles.put("status", "Cek Status Laporan");
             pageTitles.put("alerts", "Riwayat Peringatan Dini");
 
-            // Muat riwayat ID laporan dari penyimpanan lokal
+            // Muat riwayat kode laporan dari penyimpanan lokal
             loadSavedReportIds();
 
             content.add(buildCitizenHome(), "home");
@@ -562,7 +562,6 @@ public class BencanaGUI extends JFrame {
         root.add(buildSidebar(), BorderLayout.WEST);
         main.add(buildTopbar(), BorderLayout.NORTH);
         main.add(content, BorderLayout.CENTER);
-        main.add(buildStatusbar(), BorderLayout.SOUTH);
         root.add(main, BorderLayout.CENTER);
 
         setContentPane(root);
@@ -884,7 +883,7 @@ public class BencanaGUI extends JFrame {
         quickCard.add(quickActionRow("Kelola Laporan", "Verifikasi & ubah status", VectorIcon.Kind.LIST,
                 () -> navigateTo("reports")));
         quickCard.add(Box.createVerticalStrut(10));
-        quickCard.add(quickActionRow("Kirim Peringatan", "Sebarkan via UDP Unicast", VectorIcon.Kind.BELL,
+        quickCard.add(quickActionRow("Kirim Peringatan", "Kirim informasi peringatan kepada masyarakat.", VectorIcon.Kind.BELL,
                 () -> navigateTo("alert")));
         quickCard.add(Box.createVerticalStrut(10));
         quickCard.add(quickActionRow("Client Aktif", "Pantau pengguna terhubung", VectorIcon.Kind.USERS,
@@ -954,7 +953,7 @@ public class BencanaGUI extends JFrame {
         toolbar.setLayout(new BorderLayout(12, 0));
         toolbar.setBorder(new EmptyBorder(12, 14, 12, 14));
 
-        reportSearchField = new StyledTextField("Cari ID, nama pelapor, jenis, atau lokasi...");
+        reportSearchField = new StyledTextField("Cari kode, nama pelapor, jenis, atau lokasi...");
         reportSearchField.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void insertUpdate(DocumentEvent e) {
@@ -1082,7 +1081,7 @@ public class BencanaGUI extends JFrame {
     }
 
     private JPanel buildAlertPage() {
-        JPanel p = pageShell("Sebarkan peringatan darurat ke seluruh masyarakat yang terhubung melalui UDP Unicast.",
+        JPanel p = pageShell("Sebarkan peringatan darurat ke seluruh masyarakat yang terhubung.",
                 null);
 
         JPanel split = new JPanel(new GridBagLayout());
@@ -1131,10 +1130,10 @@ public class BencanaGUI extends JFrame {
         c.insets = new Insets(12, 0, 0, 0);
         JPanel actions = new JPanel(new BorderLayout());
         actions.setOpaque(false);
-        JLabel note = new JLabel("Dikirim satu per satu ke penerima UDP terdaftar.");
+        JLabel note = new JLabel("Pastikan informasi peringatan sudah benar sebelum dikirim.");
         note.setFont(font(Font.PLAIN, 11));
         note.setForeground(MUTED);
-        ActionButton send = new ActionButton("Kirim Peringatan UDP",
+        ActionButton send = new ActionButton("Kirim Peringatan",
                 new VectorIcon(VectorIcon.Kind.SEND, 14, Color.WHITE), ButtonVariant.PRIMARY);
         send.addActionListener(e -> sendAlert());
         actions.add(note, BorderLayout.WEST);
@@ -1171,7 +1170,7 @@ public class BencanaGUI extends JFrame {
         alertPreviewMeta.setFont(font(Font.BOLD, 12));
         alertPreviewMeta.setForeground(TEXT_SECONDARY);
 
-        alertPreviewBody = new JTextArea("Isi pesan imbauan akan tampil di sini saat Anda mengetik.");
+        alertPreviewBody = new JTextArea("Pratinjau isi peringatan yang akan diterima masyarakat.");
         alertPreviewBody.setEditable(false);
         alertPreviewBody.setOpaque(false);
         alertPreviewBody.setLineWrap(true);
@@ -1242,7 +1241,7 @@ public class BencanaGUI extends JFrame {
         alertPreviewCard.setLeftAccent(bc.fg(), 4);
         alertPreviewBadge.updateBadge(level, bc);
         alertPreviewMeta.setText(jenis + "  •  " + (lokasi.isEmpty() ? "Lokasi belum diisi" : lokasi));
-        alertPreviewBody.setText(pesan.isEmpty() ? "Isi pesan imbauan akan tampil di sini saat Anda mengetik." : pesan);
+        alertPreviewBody.setText(pesan.isEmpty() ? "Pratinjau isi peringatan yang akan diterima masyarakat" : pesan);
         alertPreviewBody.setForeground(pesan.isEmpty() ? MUTED : TEXT);
     }
 
@@ -1251,7 +1250,7 @@ public class BencanaGUI extends JFrame {
                 new VectorIcon(VectorIcon.Kind.REFRESH, 14, TEXT), ButtonVariant.SECONDARY);
         refresh.addActionListener(e -> refreshCounts());
 
-        JPanel p = pageShell("Statistik koneksi TCP dan penerima peringatan UDP yang aktif di server.", refresh);
+        JPanel p = pageShell("Pantau jumlah pengguna yang sedang terhubung ke sistem.", refresh);
         JPanel body = new JPanel();
         body.setOpaque(false);
         body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
@@ -1267,7 +1266,7 @@ public class BencanaGUI extends JFrame {
 
         cards.add(statCard("TOTAL CLIENT AKTIF", clientTotalLabel, VectorIcon.Kind.USERS, PRIMARY, PRIMARY_SOFT,
                 PRIMARY_BORDER));
-        cards.add(statCard("MASYARAKAT (UDP)", clientCitizenLabel, VectorIcon.Kind.BELL, SUCCESS_FG, SUCCESS_BG,
+        cards.add(statCard("MASYARAKAT", clientCitizenLabel, VectorIcon.Kind.BELL, SUCCESS_FG, SUCCESS_BG,
                 SUCCESS_BORDER));
         cards.add(statCard("PETUGAS BPBD", clientOfficerLabel, VectorIcon.Kind.SHIELD, TEXT_SECONDARY, SURFACE_MUTED,
                 BORDER));
@@ -1289,11 +1288,11 @@ public class BencanaGUI extends JFrame {
         JPanel text = new JPanel();
         text.setOpaque(false);
         text.setLayout(new BoxLayout(text, BoxLayout.Y_AXIS));
-        JLabel h = new JLabel("Pelacakan Koneksi Server");
+        JLabel h = new JLabel("Status Koneksi Pengguna");
         h.setFont(font(Font.BOLD, 14));
         h.setForeground(TEXT);
         JLabel d = new JLabel(
-                "<html>Jumlah client diperbarui langsung dari server. Koneksi yang terputus atau logout akan otomatis dihapus dari daftar penerima peringatan UDP.</html>");
+                "<html>Menampilkan jumlah pengguna yang sedang terhubung. Pengguna yang keluar atau terputus tidak lagi dihitung sebagai pengguna aktif.</html>");
         d.setFont(font(Font.PLAIN, 12));
         d.setForeground(MUTED);
         text.add(h);
@@ -1426,9 +1425,9 @@ public class BencanaGUI extends JFrame {
         tiles.setOpaque(false);
         tiles.setMaximumSize(new Dimension(Integer.MAX_VALUE, 108));
         tiles.setAlignmentX(Component.LEFT_ALIGNMENT);
-        tiles.add(actionTile("Kirim Laporan Bencana", "Isi formulir kejadian untuk mendapatkan ID pelacakan.",
+        tiles.add(actionTile("Kirim Laporan Bencana", "Isi formulir kejadian untuk mendapatkan kode laporan yang digunakan untuk memantau status penanganan.",
                 VectorIcon.Kind.PLUS, () -> navigateTo("submit")));
-        tiles.add(actionTile("Cek Status Laporan", "Masukkan ID laporan untuk melihat tahap penanganan.",
+        tiles.add(actionTile("Cek Status Laporan", "Masukkan kode laporan untuk melihat tahap penanganan.",
                 VectorIcon.Kind.SEARCH, () -> navigateTo("status")));
 
         // Status penerima UDP
@@ -1580,7 +1579,7 @@ public class BencanaGUI extends JFrame {
         c.insets = new Insets(14, 0, 0, 0);
         JPanel footer = new JPanel(new BorderLayout());
         footer.setOpaque(false);
-        JLabel note = new JLabel("ID laporan dibuat otomatis setelah pengiriman berhasil.");
+        JLabel note = new JLabel("Kode laporan dibuat otomatis setelah pengiriman berhasil.");
         note.setFont(font(Font.PLAIN, 11));
         note.setForeground(MUTED);
 
@@ -1619,7 +1618,7 @@ public class BencanaGUI extends JFrame {
 
         JPanel inputRow = new JPanel(new BorderLayout(12, 0));
         inputRow.setOpaque(false);
-        statusIdField = new StyledTextField("Masukkan ID laporan, contoh: RPT001");
+        statusIdField = new StyledTextField("Masukkan kode laporan, contoh: SIG-K8MP-7X2A");
         statusIdField.addActionListener(e -> checkStatus());
         ActionButton checkBtn = new ActionButton("Cari Status",
                 new VectorIcon(VectorIcon.Kind.SEARCH, 14, Color.WHITE), ButtonVariant.PRIMARY);
@@ -1632,13 +1631,13 @@ public class BencanaGUI extends JFrame {
         statusChipsRow.setOpaque(false);
         statusChipsRow.setVisible(false);
 
-        searchCard.add(fieldLabel("ID Laporan"), BorderLayout.NORTH);
+        searchCard.add(fieldLabel("Kode Laporan"), BorderLayout.NORTH);
         searchCard.add(inputRow, BorderLayout.CENTER);
         searchCard.add(statusChipsRow, BorderLayout.SOUTH);
 
         statusResultHost = new JPanel(new BorderLayout());
         statusResultHost.setOpaque(false);
-        showStatusEmptyState("Masukkan ID laporan pada kolom di atas untuk memeriksa status.");
+        showStatusEmptyState("Masukkan kode laporan pada kolom di atas untuk memeriksa status.");
 
         body.add(searchCard, BorderLayout.NORTH);
         body.add(statusResultHost, BorderLayout.CENTER);
@@ -2099,14 +2098,14 @@ public class BencanaGUI extends JFrame {
         String cmd = "SUBMIT|" + NetworkClient.encode(nama) + "|" + NetworkClient.encode(jenis)
                 + "|" + NetworkClient.encode(lokasi) + "|" + NetworkClient.encode(ket);
         runRequest("Mengirim laporan...", () -> network.request(cmd), result -> {
-            Matcher idMatch = Pattern.compile("ID laporan Anda: (SIG-[A-Z0-9]{4}-[A-Z0-9]{4}|RPT\\d+)").matcher(result);
+            Matcher idMatch = Pattern.compile("Kode laporan Anda: (SIG-[A-Z0-9]{4}-[A-Z0-9]{4}|RPT\\d+)").matcher(result);
             String createdId = null;
             if (idMatch.find()) {
                 createdId = idMatch.group(1);
                 if (!sessionReportIds.contains(createdId)) {
                     sessionReportIds.add(0, createdId);
 
-                    // Simpan ID laporan ke file lokal client
+                    // Simpan kode laporan ke file lokal client
                     LocalStorage.save("laporan_id.txt", createdId + "\n");
                 }
 
@@ -2163,7 +2162,7 @@ public class BencanaGUI extends JFrame {
     private void checkStatus() {
         String id = statusIdField.getText().trim();
         if (id.isEmpty()) {
-            showFeedback(this, "ID Diperlukan", "Masukkan ID laporan terlebih dahulu.", true);
+            showFeedback(this, "Kode Diperlukan", "Masukkan kode laporan terlebih dahulu.", true);
             return;
         }
         runRequest("Memeriksa status laporan...", () -> network.request("STATUS|" + id), this::renderStatusResult);

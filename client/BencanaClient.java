@@ -7,7 +7,7 @@ import java.util.Base64;
 import java.util.Scanner;
 
 public class BencanaClient {
-    private static final String HOST = "192.168.1.9";
+    private static final String HOST = "192.168.43.123";
     private static final int PORT = 5000;
     private static final Scanner input = new Scanner(System.in);
     private static PrintWriter out;
@@ -94,7 +94,7 @@ public class BencanaClient {
                                 request("SUBMIT|" + enc(nama) + "|" + enc(jenis) + "|" + enc(lokasi) + "|" + enc(ket)));
                     }
                     case "2" -> {
-                        String id = ask("Masukkan ID laporan: ");
+                        String id = ask("Masukkan kode laporan: ");
                         System.out.println("\n" + request("STATUS|" + id));
                     }
                     case "3" -> {
@@ -135,7 +135,7 @@ public class BencanaClient {
                 switch (choice) {
                     case "1" -> System.out.println("\n" + request("LIST"));
                     case "2" -> {
-                        String id = ask("ID laporan: ");
+                        String id = ask("kode laporan: ");
                         System.out
                                 .println("Status tersedia: MENUNGGU, DIVERIFIKASI, SEDANG_DITANGANI, SELESAI, DITOLAK");
                         String status = ask("Status baru: ").toUpperCase();

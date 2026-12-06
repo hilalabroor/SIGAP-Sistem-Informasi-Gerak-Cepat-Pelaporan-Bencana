@@ -66,12 +66,12 @@ public class ClientHandler implements Runnable {
                             if (!role.equals("MASYARAKAT") || p.length != 5) { reply(out, false, "Format pengiriman laporan tidak valid."); break; }
                             Laporan l = laporanManager.tambah(decode(p[1]), decode(p[2]), decode(p[3]), decode(p[4]));
                             logger.catat("Laporan baru " + l.getId() + " dari " + l.getNamaPelapor());
-                            reply(out, true, "Laporan berhasil dikirim. ID laporan Anda: " + l.getId() + ". Simpan ID ini untuk mengecek status.");
+                            reply(out, true, "Laporan berhasil dikirim. Kode laporan Anda: " + l.getId() + ". Simpan kode ini untuk mengecek status.");
                         }
                         case "STATUS" -> {
                             if (!role.equals("MASYARAKAT") || p.length != 2) { reply(out, false, "Permintaan status tidak valid."); break; }
                             Laporan l = laporanManager.cari(p[1]);
-                            if (l == null) reply(out, false, "Laporan dengan ID tersebut tidak ditemukan.");
+                            if (l == null) reply(out, false, "Laporan dengan Kode tersebut tidak ditemukan.");
                             else reply(out, true, l.toString());
                         }
                         case "LOGIN" -> {
@@ -89,7 +89,7 @@ public class ClientHandler implements Runnable {
                             if (p.length != 3) { reply(out, false, "Format perubahan status tidak valid."); break; }
                             boolean changed = laporanManager.ubahStatus(p[1], p[2]);
                             if (changed) { logger.catat("Status laporan " + p[1] + " diubah menjadi " + p[2]); reply(out, true, "Status laporan " + p[1] + " berhasil diperbarui menjadi " + p[2] + "."); }
-                            else reply(out, false, "ID laporan tidak ditemukan atau status tidak valid.");
+                            else reply(out, false, "Kode laporan tidak ditemukan atau status tidak valid.");
                         }
                         case "COUNT" -> {
                             if (!requireAdmin(out)) break;

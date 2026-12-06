@@ -3,7 +3,7 @@ SIGAP - Sistem Informasi Gerak Cepat Pelaporan Bencana Berbasis Jaringan Menggun
 
 FITUR MASYARAKAT
 1. Mengirim laporan bencana.
-2. Melihat status laporan menggunakan ID laporan.
+2. Melihat status laporan menggunakan kode laporan.
 3. Menerima peringatan bencana melalui UDP Unicast selama aplikasi aktif.
 
 FITUR PETUGAS BPBD
